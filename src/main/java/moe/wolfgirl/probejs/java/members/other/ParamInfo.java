@@ -44,7 +44,11 @@ public record ParamInfo(String name, TypeInfo typeInfo, boolean varArgs,
             TypeInfo typeInfo = cachedParameters.typeInfos().get(i - offset);
             typeInfo = ClassInfo.remapType(typeInfo, typeRemapNoLocal);
             var paramName = NameUtils.isNameSafe(parameter.getName()) ? parameter.getName() : "arg" + (i - offset);
-            result.add(new ParamInfo(paramName, typeInfo, parameter.isVarArgs(), parameter.getAnnotations()));
+            // Nullability annotations in newer Minecraft versions (JSpecify) are type-use annotations,
+            // which are not returned by Parameter#getAnnotations.
+            List<Annotation> annotations = new ArrayList<>(Arrays.asList(parameter.getAnnotations()));
+            annotations.addAll(Arrays.asList(parameter.getAnnotatedType().getAnnotations()));
+            result.add(new ParamInfo(paramName, typeInfo, parameter.isVarArgs(), annotations.toArray(Annotation[]::new)));
         }
 
         return result;

@@ -8,7 +8,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 import net.neoforged.neoforgespi.language.IModInfo;
 
-import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.*;
@@ -58,11 +58,11 @@ public class ProbeConfig {
         private final String namespace;
         private boolean changed = true;
 
-        ConfigEntry(String name, @Nonnull T defaultValue) {
+        ConfigEntry(String name, @NonNull T defaultValue) {
             this(name, defaultValue, "probejs");
         }
 
-        ConfigEntry(String name, @Nonnull T defaultValue, String namespace) {
+        ConfigEntry(String name, @NonNull T defaultValue, String namespace) {
             this.name = name;
             this.defaultValue = defaultValue;
             this.namespace = namespace;
