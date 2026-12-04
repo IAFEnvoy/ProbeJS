@@ -1,6 +1,6 @@
 package moe.wolfgirl.probejs.plugin.builtins.alias;
 
-import dev.latvian.mods.kubejs.component.ComponentFunctions;
+import dev.latvian.mods.kubejs.core.component.DataComponentAccessor;
 import dev.latvian.mods.kubejs.component.DataComponentWrapper;
 import dev.latvian.mods.kubejs.item.ItemBuilder;
 import dev.latvian.mods.rhino.type.TypeInfo;
@@ -80,7 +80,7 @@ public class DataComponentTypes extends ProbeJSPlugin {
         var classInfo = document.classInfo();
         var classDocument = document.document();
         // ItemStack or FluidStack, but we make it compatible with mixins
-        if (ComponentFunctions.class.isAssignableFrom(classInfo.clazz())) patchComponentFunctions(classDocument);
+        if (DataComponentAccessor.class.isAssignableFrom(classInfo.clazz())) patchComponentFunctions(classDocument);
         if (classInfo.clazz() == ItemBuilder.class) patchItemBuilder(classDocument);
     }
 
@@ -95,7 +95,7 @@ public class DataComponentTypes extends ProbeJSPlugin {
         MinecraftServer server = GameUtils.getCurrentServer();
         if (server == null) return;
         RegistryAccess registryAccess = server.registryAccess();
-        var dataComponentRegistry = registryAccess.registry(Registries.DATA_COMPONENT_TYPE).orElse(null);
+        var dataComponentRegistry = registryAccess.lookup(Registries.DATA_COMPONENT_TYPE).orElse(null);
         if (dataComponentRegistry == null) return;
         ClassBuilder classBuilder = Members.clazz(DATA_COMPONENT_TYPES).kind(KindAware.Kind.NAMESPACE);
         TypeConverter converter = new TypeConverter();

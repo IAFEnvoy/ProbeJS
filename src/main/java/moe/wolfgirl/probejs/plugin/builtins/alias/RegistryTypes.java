@@ -23,7 +23,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
@@ -144,7 +144,7 @@ public class RegistryTypes extends ProbeJSPlugin {
         ClassBuilder registryTypes = Members.clazz(REGISTRY_TYPES).kind(KindAware.Kind.NAMESPACE);
 
         for (ResourceKey<? extends Registry<?>> key : GameUtils.getRegistries(registryAccess)) {
-            var registry = registryAccess.registry(key).orElse(null);
+            var registry = registryAccess.lookup(key).orElse(null);
             if (registry == null) continue;
             registryTypes.member(makeType(key, registry));
             registryTypes.member(makeTagType(key, registry));
@@ -172,7 +172,7 @@ public class RegistryTypes extends ProbeJSPlugin {
     private TypeDecl makeType(ResourceKey<? extends Registry<?>> key, Registry<?> registry) {
         String typeName = NameUtils.registryToName(key);
         List<String> entries = registry.keySet().stream()
-                .map(ResourceLocation::toString)
+                .map(Identifier::toString)
                 .toList();
         return new TypeDecl(
                 REGISTRY_TYPES.append(typeName),
@@ -183,9 +183,10 @@ public class RegistryTypes extends ProbeJSPlugin {
 
     private TypeDecl makeTagType(ResourceKey<? extends Registry<?>> key, Registry<?> registry) {
         String typeName = NameUtils.registryToName(key);
-        List<String> entries = registry.getTagNames()
+        List<String> entries = registry.getTags()
+                .map(HolderSet.Named::key)
                 .map(TagKey::location)
-                .map(ResourceLocation::toString)
+                .map(Identifier::toString)
                 .toList();
         if (entries.isEmpty()) {
             return new TypeDecl(REGISTRY_TYPES.append(typeName + "Tag"), Types.NEVER, false);

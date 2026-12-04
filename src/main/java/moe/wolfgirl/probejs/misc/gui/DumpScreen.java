@@ -4,7 +4,7 @@ import moe.wolfgirl.probejs.DumpState;
 import moe.wolfgirl.probejs.GameStates;
 import moe.wolfgirl.probejs.ProbeConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -215,19 +215,19 @@ public class DumpScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         int left = this.panelLeft();
         int top = this.panelTop();
         guiGraphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, PANEL_OUTER_COLOR);
         guiGraphics.fill(left + 1, top + 1, left + PANEL_WIDTH - 1, top + PANEL_HEIGHT - 1, PANEL_INNER_COLOR);
         guiGraphics.fill(left + 1, top + 1, left + PANEL_WIDTH - 1, top + 18, PANEL_HEADER_COLOR);
-        guiGraphics.renderOutline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF667A8F);
-        guiGraphics.drawCenteredString(this.font, this.title, left + 28, top + 6, 0xFFFFFFFF);
+        guiGraphics.outline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFF667A8F);
+        guiGraphics.centeredText(this.font, this.title, left + 28, top + 6, 0xFFFFFFFF);
 
-        guiGraphics.drawString(this.font, Component.literal("Full Scan Mods (, Separated)"), left + CONTENT_MARGIN, top + 78, 0xFFD7E0E8, false);
+        guiGraphics.text(this.font, Component.literal("Full Scan Mods (, Separated)"), left + CONTENT_MARGIN, top + 78, 0xFFD7E0E8, false);
 
         int statusY = top + 148 + (CONTROL_HEIGHT - this.font.lineHeight) / 2;
-        guiGraphics.drawString(this.font, this.statusMessage, left + CONTENT_MARGIN, statusY, 0xFFB8C9D9, false);
+        guiGraphics.text(this.font, this.statusMessage, left + CONTENT_MARGIN, statusY, 0xFFB8C9D9, false);
     }
 
     @Override

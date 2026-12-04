@@ -11,7 +11,7 @@ authors = "Prunoideae"
 description = '''
 Improving your KubeJS scripting experience by generating auto-completions of all kinds.
 '''
-logoFile = "icon.png"
+iconFile = "icon.png"
 
 [[dependencies.probejs]]
 modId = "neoforge"
@@ -23,7 +23,7 @@ side = "BOTH"
 [[dependencies.probejs]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.21,)"
+versionRange = "[26.1,)"
 ordering = "NONE"
 side = "BOTH"
 

@@ -32,7 +32,7 @@ public class ProbeConfig {
     public ConfigEntry<List<String>> fullScanMods = new ConfigEntry<>("fullScanMods", findFullScanMods());
     public ConfigEntry<Boolean> explicitNames = new ConfigEntry<>("explicitNames", false);
     public ConfigEntry<Boolean> newGame = new ConfigEntry<>("newGame", true);
-    public ConfigEntry<List<String>> modSources = new ConfigEntry<>("modSources", List.of("https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.199/neoforge-21.1.199-sources.jar"));
+    public ConfigEntry<List<String>> modSources = new ConfigEntry<>("modSources", List.of("https://maven.neoforged.net/releases/net/neoforged/neoforge/26.1.2.130/neoforge-26.1.2.130-sources.jar"));
 
 
     private static List<String> findFullScanMods() {
@@ -41,8 +41,7 @@ public class ProbeConfig {
         for (IModFileInfo modFileInfo : ModList.get().getModFiles()) {
             var modFile = modFileInfo.getFile();
             if (!modFile.getModInfos().isEmpty()) {
-                var path = modFile.findResource("kubejs.plugins.txt");
-                if (Files.exists(path)) {
+                if (modFile.getContents().containsFile("kubejs.plugins.txt")) {
                     for (IModInfo modInfo : modFile.getModInfos()) {
                         mods.add(modInfo.getModId());
                     }

@@ -61,7 +61,7 @@ public class GameEvents {
     public static void registerCommand(RegisterClientCommandsEvent event) {
         var dispatcher = event.getDispatcher();
         dispatcher.register(Commands.literal("probejs")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(context -> {
                     DumpScreen.open();
                     return Command.SINGLE_SUCCESS;

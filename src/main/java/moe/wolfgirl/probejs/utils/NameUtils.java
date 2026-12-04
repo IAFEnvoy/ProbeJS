@@ -18,9 +18,9 @@ public class NameUtils {
     }
 
     public static String registryToName(ResourceKey<?> resourceKey) {
-        String name = rlToTitle(resourceKey.location().getPath());
-        if (resourceKey.location().getNamespace().equals("minecraft")) return name;
-        return rlToTitle(resourceKey.location().getNamespace()) + name;
+        String name = rlToTitle(resourceKey.identifier().getPath());
+        if (resourceKey.identifier().getNamespace().equals("minecraft")) return name;
+        return rlToTitle(resourceKey.identifier().getNamespace()) + name;
     }
 
     public static boolean isNameSafe(String s) {

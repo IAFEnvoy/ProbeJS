@@ -5,14 +5,13 @@ import moe.wolfgirl.probejs.GameStates;
 import moe.wolfgirl.probejs.ProbeJS;
 import moe.wolfgirl.probejs.utils.GameUtils;
 import net.minecraft.network.chat.Component;
-import org.apache.http.Header;
-import org.apache.http.HttpEntity;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClientBuilder;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -62,7 +61,7 @@ public class SourceJarDownloader {
      * @return the paths to the downloaded source jars
      */
     public List<Path> downloadSourceJars(List<String> urls, boolean overwrite) {
-        try (CloseableHttpClient client = HttpClientBuilder.create().build()) {
+        try (HttpClient client = HttpClient.newBuilder().build()) {
             List<Path> downloadedPaths = new ArrayList<>();
 
             // Save original DumpState progress to restore after downloading
@@ -90,7 +89,7 @@ public class SourceJarDownloader {
             GameStates.DUMP_STATE.setProgress(originalProgress + 1);
 
             return downloadedPaths;
-        } catch (IOException e) {
+        } catch (Exception e) {
             GameUtils.logException(e);
             return List.of();
         }
@@ -105,35 +104,31 @@ public class SourceJarDownloader {
      * @param url the URL to download the source jar from
      * @return the path to the downloaded source jar
      */
-    private Path downloadSourceJar(CloseableHttpClient client, String url, boolean overwrite) {
+    private Path downloadSourceJar(HttpClient client, String url, boolean overwrite) {
         if (urlToSourceJars.containsKey(url) && !overwrite) {
             var path = Path.of(urlToSourceJars.get(url));
             if (Files.exists(path)) return path;
         }
 
         try {
-            HttpGet request = new HttpGet(url);
-            try (CloseableHttpResponse response = client.execute(request)) {
-                HttpEntity entity = response.getEntity();
-                if (entity == null) {
-                    return null;
-                }
-
+            HttpRequest request = HttpRequest.newBuilder(URI.create(url)).GET().build();
+            HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream content = response.body()) {
                 // Resolve filename from Content-Disposition header, fallback to URL path
                 String filename = null;
-                Header contentDisposition = response.getFirstHeader("Content-Disposition");
+                String contentDisposition = response.headers().firstValue("Content-Disposition").orElse(null);
                 if (contentDisposition != null) {
-                    filename = fileNameFromHeader(contentDisposition.getValue());
+                    filename = fileNameFromHeader(contentDisposition);
                 }
                 if (filename == null || filename.isEmpty()) {
-                    String urlPath = request.getURI().getPath();
+                    String urlPath = request.uri().getPath();
                     filename = urlPath.substring(urlPath.lastIndexOf('/') + 1);
                     if (filename.isEmpty()) filename = "downloaded-source.jar";
                 }
 
                 Path targetPath = baseDir.resolve(filename);
                 Files.createDirectories(baseDir);
-                Files.copy(entity.getContent(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(content, targetPath, StandardCopyOption.REPLACE_EXISTING);
 
                 String absolutePath = targetPath.toAbsolutePath().toString();
                 urlToSourceJars.put(url, absolutePath);

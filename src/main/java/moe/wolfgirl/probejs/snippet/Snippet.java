@@ -8,7 +8,7 @@ import moe.wolfgirl.probejs.utils.JsonUtils;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 
 import java.util.ArrayList;
@@ -86,9 +86,9 @@ public class Snippet {
         if (server == null) return this;
         RegistryAccess access = server.registryAccess();
 
-        var reg = access.registry(registry).orElse(null);
+        var reg = access.lookup(registry).orElse(null);
         if (reg == null) return this;
-        return choices(reg.keySet().stream().map(ResourceLocation::toString).collect(Collectors.toSet()));
+        return choices(reg.keySet().stream().map(Identifier::toString).collect(Collectors.toSet()));
     }
 
     private List<SnippetPart> getRecent() {

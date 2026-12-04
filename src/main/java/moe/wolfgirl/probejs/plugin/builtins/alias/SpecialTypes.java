@@ -33,9 +33,9 @@ public class SpecialTypes extends ProbeJSPlugin {
         ClassBuilder builder = Members.clazz(SPECIAL_TYPES).kind(KindAware.Kind.NAMESPACE);
 
         builder.member(makeSpecial(MOD_ID, GameStates.MODS.get()));
-        builder.member(makeSpecial(RECIPE_ID, GameStates.RECIPE_IDS.keySet()));
+        builder.member(makeSpecial(RECIPE_ID, GameStates.RECIPE_IDS));
         builder.member(makeSpecial(TRANSLATION_KEY, GameStates.LANG_KEYS.get()));
-        builder.member(makeSpecial(LOOT_TABLE, GameStates.LOOT_TABLES));
+        builder.member(makeSpecial(LOOT_TABLE, GameStates.LOOT_TABLES.get()));
         builder.member(makeSpecial(CLASS_PATH, ClassRegistry.INSTANCE.getAllClasses().keySet().stream().map(ClassPath::asJavaPath).toList()));
         builder.member(makeSpecial(GLFW_INPUT, GLFWInputWrapper.MAP.get().keySet()));
         registrar.addDocument(SPECIAL_TYPES, builder.build());

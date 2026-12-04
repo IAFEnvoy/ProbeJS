@@ -3,6 +3,7 @@ package moe.wolfgirl.probejs.misc;
 import com.google.gson.JsonObject;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -25,7 +26,7 @@ public class DelegatedSourceStack extends CommandSourceStack {
     public DelegatedSourceStack(CommandSourceStack stack, Vec3 position, @Nullable Entity executor) {
         super(stack.source, position,
                 stack.getRotation(), stack.getLevel(),
-                4, stack.getTextName(),
+                PermissionSet.ALL_PERMISSIONS, stack.getTextName(),
                 stack.getDisplayName(), stack.getServer(),
                 executor
         );

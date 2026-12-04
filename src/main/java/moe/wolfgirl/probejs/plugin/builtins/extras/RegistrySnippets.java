@@ -16,8 +16,8 @@ public class RegistrySnippets extends ProbeJSPlugin {
         RegistryAccess registryAccess = currentServer.registryAccess();
 
         for (ResourceKey<? extends Registry<?>> key : GameUtils.getRegistries(registryAccess)) {
-            String registryName = key.location().getPath();
-            var registry = registryAccess.registry(key).orElse(null);
+            String registryName = key.identifier().getPath();
+            var registry = registryAccess.lookup(key).orElse(null);
             if (registry == null) continue;
             if (registry.keySet().isEmpty()) continue;
             registerer.snippet(registryName)

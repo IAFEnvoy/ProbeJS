@@ -1,13 +1,13 @@
 package moe.wolfgirl.probejs.typescript.transpiler;
 
 import dev.latvian.mods.kubejs.util.ClassWrapper;
-import dev.latvian.mods.kubejs.util.KubeResourceLocation;
+import dev.latvian.mods.kubejs.util.KubeIdentifier;
 import dev.latvian.mods.rhino.type.*;
 import moe.wolfgirl.probejs.typescript.ClassPath;
 import moe.wolfgirl.probejs.typescript.document.Types;
 import moe.wolfgirl.probejs.typescript.document.base.Type;
 import moe.wolfgirl.probejs.typescript.document.types.ClassType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.*;
 
@@ -16,7 +16,7 @@ public class TypeConverter {
 
     public TypeConverter() {
         addType(String.class, Types.STRING);
-        addType(KubeResourceLocation.class, Types.clazz(ResourceLocation.class));
+        addType(KubeIdentifier.class, Types.clazz(Identifier.class));
     }
 
     public void addType(Class<?> clazz, Type code) {

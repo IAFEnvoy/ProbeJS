@@ -13,7 +13,7 @@ import net.minecraft.nbt.CollectionTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
@@ -49,7 +49,7 @@ public class JavaPrimitiveTypes extends ProbeJSPlugin {
         registrar.addInputAlias(TemporalAmount.class, Types.STRING);
         registrar.addInputAlias(TemporalAmount.class, Types.NUMBER);
         registrar.addInputAlias(Duration.class, Types.clazz(TemporalAmount.class));
-        registrar.addInputAlias(ResourceLocation.class, Types.STRING);
+        registrar.addInputAlias(Identifier.class, Types.STRING);
         registrar.addInputAlias(CompoundTag.class, Types.OBJECT);
         registrar.addInputAlias(CollectionTag.class, Types.ANY.asArray());
         registrar.addInputAlias(ListTag.class, Types.ANY.asArray());
@@ -127,7 +127,7 @@ public class JavaPrimitiveTypes extends ProbeJSPlugin {
                 File.class,
                 TemporalAmount.class,
                 Duration.class,
-                ResourceLocation.class,
+                Identifier.class,
                 CompoundTag.class,
                 CollectionTag.class,
                 ListTag.class,

@@ -3,13 +3,16 @@ package moe.wolfgirl.probejs.misc.gui;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import org.jetbrains.annotations.NotNull;
 
 public class TexturedCheckbox extends AbstractButton {
@@ -17,8 +20,8 @@ public class TexturedCheckbox extends AbstractButton {
 
     private final int boxWidth;
     private final int boxHeight;
-    private final ResourceLocation uncheckedTexture;
-    private final ResourceLocation checkedTexture;
+    private final Identifier uncheckedTexture;
+    private final Identifier checkedTexture;
     private final Component tooltipMessage;
     private Consumer<Boolean> onValueChanged;
     private boolean selected;
@@ -66,8 +69,8 @@ public class TexturedCheckbox extends AbstractButton {
         int boxHeight,
         Component message,
         boolean selected,
-        ResourceLocation uncheckedTexture,
-        ResourceLocation checkedTexture,
+        Identifier uncheckedTexture,
+        Identifier checkedTexture,
         Consumer<Boolean> onValueChanged,
         Component tooltip
     ) {
@@ -82,7 +85,7 @@ public class TexturedCheckbox extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         this.setSelected(!this.selected, true);
     }
 
@@ -110,27 +113,26 @@ public class TexturedCheckbox extends AbstractButton {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         Font font = Minecraft.getInstance().font;
-        ResourceLocation texture = this.selected ? this.checkedTexture : this.uncheckedTexture;
+        Identifier texture = this.selected ? this.checkedTexture : this.uncheckedTexture;
         int iconY = this.getY() + (this.height - this.boxHeight) / 2 - 1;
         int textX = this.getX() + this.boxWidth + LABEL_GAP;
         int textY = this.getY() + (this.height - font.lineHeight) / 2;
         int textColor = this.active ? 0xFFF2F5F7 : 0xFF8A9199;
 
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-        guiGraphics.blit(texture, this.getX(), iconY, 0, 0.0F, 0.0F, this.boxWidth, this.boxHeight, this.boxWidth, this.boxHeight);
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, this.getX(), iconY, 0.0F, 0.0F,
+                this.boxWidth, this.boxHeight, this.boxWidth, this.boxHeight, this.boxWidth, this.boxHeight, ARGB.white(this.alpha));
 
         if (this.isHoveredOrFocused()) {
             int outlineColor = this.isFocused() ? 0xFFFFFFFF : 0x80FFFFFF;
-            guiGraphics.renderOutline(this.getX() - 1, iconY - 1, this.boxWidth + 2, this.boxHeight + 2, outlineColor);
+            guiGraphics.outline(this.getX() - 1, iconY - 1, this.boxWidth + 2, this.boxHeight + 2, outlineColor);
         }
 
-        guiGraphics.drawString(font, this.getMessage(), textX, textY, textColor, false);
+        guiGraphics.text(font, this.getMessage(), textX, textY, textColor, false);
 
         if (this.isHovered() && this.tooltipMessage != null && !this.tooltipMessage.getString().isEmpty()) {
-            guiGraphics.renderTooltip(font, this.tooltipMessage, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(font, this.tooltipMessage, mouseX, mouseY);
         }
     }
 

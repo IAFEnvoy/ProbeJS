@@ -44,7 +44,7 @@ public class ProbeJSWeb {
         var player = Minecraft.getInstance().player;
         if (player == null) return HTTPStatus.INTERNAL_ERROR.json("\"Not in game yet.\"");
         var result = new JsonObject();
-        result.addProperty("playerName", player.getGameProfile().getName());
+        result.addProperty("playerName", player.getGameProfile().name());
         result.add("commands", provideCommands());
         return HTTPResponse.ok().json(ProbeJS.GSON.toJson(result));
     }

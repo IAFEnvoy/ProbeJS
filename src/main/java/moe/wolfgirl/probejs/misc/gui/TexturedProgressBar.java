@@ -2,17 +2,19 @@ package moe.wolfgirl.probejs.misc.gui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 public class TexturedProgressBar extends AbstractWidget {
-    private final ResourceLocation borderTexture;
-    private final ResourceLocation fillTexture;
+    private final Identifier borderTexture;
+    private final Identifier fillTexture;
     private final int fillPadding;
     private float progress;
 
@@ -36,8 +38,8 @@ public class TexturedProgressBar extends AbstractWidget {
         int width,
         int height,
         Component message,
-        ResourceLocation borderTexture,
-        ResourceLocation fillTexture,
+        Identifier borderTexture,
+        Identifier fillTexture,
         int fillPadding,
         float progress
     ) {
@@ -57,7 +59,7 @@ public class TexturedProgressBar extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         Font font = Minecraft.getInstance().font;
         int innerX = this.getX() + this.fillPadding;
         int innerY = this.getY() + this.fillPadding;
@@ -67,17 +69,17 @@ public class TexturedProgressBar extends AbstractWidget {
         int textY = this.getY() + (this.height - font.lineHeight) / 2 + 1;
         Component percentLabel = Component.literal(Math.round(this.progress * 100.0F) + "%");
 
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-        guiGraphics.blit(this.borderTexture, this.getX(), this.getY(), 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.borderTexture, this.getX(), this.getY(), 0.0F, 0.0F,
+                this.width, this.height, this.width, this.height, this.width, this.height, ARGB.white(this.alpha));
 
         if (filledWidth > 0 && innerHeight > 0) {
             guiGraphics.enableScissor(innerX, innerY, innerX + filledWidth, innerY + innerHeight);
-            guiGraphics.blit(this.fillTexture, innerX, innerY, 0, 0.0F, 0.0F, innerWidth, innerHeight, innerWidth, innerHeight);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.fillTexture, innerX, innerY, 0.0F, 0.0F,
+                    innerWidth, innerHeight, innerWidth, innerHeight, innerWidth, innerHeight, ARGB.white(this.alpha));
             guiGraphics.disableScissor();
         }
 
-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        guiGraphics.drawCenteredString(font, percentLabel, this.getX() + this.width / 2, textY, 0xFFF2F5F7);
+        guiGraphics.centeredText(font, percentLabel, this.getX() + this.width / 2, textY, 0xFFF2F5F7);
     }
 
     @Override

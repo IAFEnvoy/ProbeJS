@@ -16,7 +16,7 @@ import moe.wolfgirl.probejs.typescript.document.members.MethodDecl;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DataPackRegistriesHooks;
 
 import java.util.stream.Collectors;
@@ -66,7 +66,7 @@ public class RegistryEvents extends Events {
             );
 
             startupRegistryDecl.method("registry", mb -> {
-                ResourceLocation loc = regKey.location();
+                Identifier loc = regKey.identifier();
                 String extraName = loc.getNamespace().equals("minecraft") ? loc.getPath() : loc.toString();
                 mb.param("type", Types.literal(extraName));
                 mb.param("handler", Types.lambda(lb -> {
@@ -87,7 +87,7 @@ public class RegistryEvents extends Events {
             );
 
             serverRegistryDecl.method("registry", mb -> {
-                ResourceLocation loc = regKey.location();
+                Identifier loc = regKey.identifier();
                 String extraName = loc.getNamespace().equals("minecraft") ? loc.getPath() : loc.toString();
                 mb.param("type", Types.literal(extraName));
                 mb.param("handler", Types.lambda(lb -> {

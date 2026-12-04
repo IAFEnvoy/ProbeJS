@@ -27,18 +27,18 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.ArmorMaterial;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.functions.CopyNameFunction;
+import net.minecraft.world.level.storage.loot.LootContextArg;
 import net.neoforged.neoforge.common.ItemAbility;
 
 import java.util.Set;
@@ -62,7 +62,7 @@ public class WorldTypes extends ProbeJSPlugin {
         registrar.addInputAlias(RuleTest.class, CompoundTag.class);
         registrar.addInputAlias(MobCategory.class, Types.STRING);
         registrar.addInputAlias(LootContext.EntityTarget.class, Types.STRING);
-        registrar.addInputAlias(CopyNameFunction.NameSource.class, Types.STRING);
+        registrar.addInputAlias(LootContextArg.class, Types.STRING);
         registrar.addInputAlias(BiomeFilter.class, RegistryTypes.object("WorldgenBiome"));
         registrar.addInputAlias(BiomeFilter.class, Types.REGEXP);
         registrar.addInputAlias(BiomeFilter.class, Types.clazz(BiomeFilter.class).asInput().asArray());
@@ -73,7 +73,7 @@ public class WorldTypes extends ProbeJSPlugin {
             builder.param("type", true, RegistryTypes.object("WorldgenBiome"));
             builder.param("tag", true, RegistryTypes.tag("WorldgenBiome"));
         }));
-        registrar.addInputAlias(Tier.class, Types.STRING);
+        registrar.addInputAlias(ToolMaterial.class, Types.STRING);
         registrar.addInputAlias(ArmorMaterial.class, Types.STRING);
         registrar.addInputAlias(EntitySelector.class, Types.STRING);
         registrar.addInputAlias(ReplacementMatch.class, Ingredient.class);
@@ -177,9 +177,9 @@ public class WorldTypes extends ProbeJSPlugin {
                 RuleTest.class,
                 MobCategory.class,
                 LootContext.EntityTarget.class,
-                CopyNameFunction.NameSource.class,
+                LootContextArg.class,
                 BiomeFilter.class,
-                Tier.class,
+                ToolMaterial.class,
                 ArmorMaterial.class,
                 EntitySelector.class,
                 ReplacementMatch.class,

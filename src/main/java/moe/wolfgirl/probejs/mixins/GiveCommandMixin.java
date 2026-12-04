@@ -42,7 +42,7 @@ public class GiveCommandMixin {
     private static void pjs$injectRegister(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context, CallbackInfo ci) {
         dispatcher.register(
                 Commands.literal("give")
-                        .requires(p_137777_ -> p_137777_.hasPermission(2))
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(
                                 Commands.argument("targets", EntityArgument.players())
                                         .then(
@@ -68,10 +68,9 @@ public class GiveCommandMixin {
                                                 Commands.argument("tag", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.ITEM))
                                                         .executes(
                                                                 p -> {
-                                                                    var result = ResourceOrTagKeyArgument.getResourceOrTagKey(p, "tag", Registries.ITEM, ERROR_TAG_INVALID).unwrap();
-                                                                    var registry = p.getSource().getLevel().registryAccess().registryOrThrow(Registries.ITEM);
-                                                                    var holders = result.map(h -> registry.getHolder(h).map(HolderSet::direct), registry::getTag).orElseThrow();
-                                                                    for (Holder<Item> holder : holders) {
+                                                                    var result = ResourceOrTagKeyArgument.getResourceOrTagKey(p, "tag", Registries.ITEM, ERROR_TAG_INVALID);
+                                                                    var registry = p.getSource().getLevel().registryAccess().lookupOrThrow(Registries.ITEM);
+                                                                    for (Holder<Item> holder : registry.listElements().filter(result).toList()) {
                                                                         pjs$giveItem(p.getSource(), new ItemInput(holder, DataComponentPatch.EMPTY), EntityArgument.getPlayers(p, "targets"), 1);
                                                                     }
                                                                     return Command.SINGLE_SUCCESS;
@@ -81,10 +80,9 @@ public class GiveCommandMixin {
                                                                 Commands.argument("count", IntegerArgumentType.integer(1))
                                                                         .executes(
                                                                                 p -> {
-                                                                                    var result = ResourceOrTagKeyArgument.getResourceOrTagKey(p, "tag", Registries.ITEM, ERROR_TAG_INVALID).unwrap();
-                                                                                    var registry = p.getSource().getLevel().registryAccess().registryOrThrow(Registries.ITEM);
-                                                                                    var holders = result.map(h -> registry.getHolder(h).map(HolderSet::direct), registry::getTag).orElseThrow();
-                                                                                    for (Holder<Item> holder : holders) {
+                                                                                    var result = ResourceOrTagKeyArgument.getResourceOrTagKey(p, "tag", Registries.ITEM, ERROR_TAG_INVALID);
+                                                                                    var registry = p.getSource().getLevel().registryAccess().lookupOrThrow(Registries.ITEM);
+                                                                                    for (Holder<Item> holder : registry.listElements().filter(result).toList()) {
                                                                                         pjs$giveItem(p.getSource(), new ItemInput(holder, DataComponentPatch.EMPTY), EntityArgument.getPlayers(p, "targets"), IntegerArgumentType.getInteger(p, "count"));
                                                                                     }
                                                                                     p.getSource().sendSuccess(() -> Component.translatable("probejs.modified_give_command"), true);
@@ -101,7 +99,7 @@ public class GiveCommandMixin {
 
     @Unique
     private static int pjs$giveItem(CommandSourceStack source, ItemInput item, Collection<ServerPlayer> targets, int count) throws CommandSyntaxException {
-        ItemStack itemstack = item.createItemStack(1, false);
+        ItemStack itemstack = item.createItemStack(1);
         int i = itemstack.getMaxStackSize();
         int j = i * 100;
         if (count > j) {
@@ -114,7 +112,7 @@ public class GiveCommandMixin {
                 while (k > 0) {
                     int l = Math.min(i, k);
                     k -= l;
-                    ItemStack itemstack1 = item.createItemStack(l, false);
+                    ItemStack itemstack1 = item.createItemStack(l);
                     boolean flag = serverplayer.getInventory().add(itemstack1);
                     if (flag && itemstack1.isEmpty()) {
                         ItemEntity itementity1 = serverplayer.drop(itemstack, false);

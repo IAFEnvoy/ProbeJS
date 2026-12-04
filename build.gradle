@@ -2,7 +2,7 @@ plugins {
     id 'base'
     id 'java'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version "2.0.75"
+    id 'net.neoforged.moddev' version "2.0.148"
 }
 
 version = "${mod_version}"
@@ -90,22 +90,20 @@ dependencies {
     api("dev.latvian.mods:kubejs-neoforge:$kubejs_version")
     interfaceInjectionData("dev.latvian.mods:kubejs-neoforge:$kubejs_version")
     implementation("dev.latvian.apps:tiny-java-server:$tiny_server_version")
-    compileOnly("dev.architectury:architectury-neoforge:$architectury_version")
 
     jarJar implementation('com.github.javaparser:javaparser-symbol-solver-core:3.24.8')
     jarJar implementation('com.github.javaparser:javaparser-core:3.24.8')
-    additionalRuntimeClasspath('com.github.javaparser:javaparser-symbol-solver-core:3.24.8')
-    additionalRuntimeClasspath('com.github.javaparser:javaparser-core:3.24.8')
 }
 
 compileJava {
     options.encoding = "UTF-8"
-    options.release.set(21)
+    options.release.set(25)
     options.compilerArgs << '-parameters'
+    options.compilerArgs << '-Xmaxerrs' << '3000'
 }
 
 java {
-    sourceCompatibility = targetCompatibility = '21'
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
 }
 

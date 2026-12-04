@@ -1,6 +1,5 @@
 package moe.wolfgirl.probejs.java;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import moe.wolfgirl.probejs.GameStates;
 import moe.wolfgirl.probejs.ProbeConfig;
 import moe.wolfgirl.probejs.ProbeJS;
@@ -8,6 +7,7 @@ import moe.wolfgirl.probejs.typescript.ClassPath;
 import moe.wolfgirl.probejs.java.members.ClassInfo;
 import moe.wolfgirl.probejs.utils.GameUtils;
 import moe.wolfgirl.probejs.plugin.ProbeJSPlugin;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
@@ -83,7 +83,7 @@ public class ClassRegistry {
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
-        RenderSystem.recordRenderCall(() -> {
+        Minecraft.getInstance().execute(() -> {
             // We run the discovery in the render thread to make sure we have access to all classes
             var loader = getClass().getClassLoader();
             Set<ClassRecord> records = new HashSet<>(classMap.values());

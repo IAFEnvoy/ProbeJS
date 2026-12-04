@@ -25,7 +25,7 @@ import moe.wolfgirl.probejs.typescript.document.members.FieldDecl;
 import moe.wolfgirl.probejs.typescript.document.members.MethodDecl;
 import moe.wolfgirl.probejs.typescript.transpiler.TypeConverter;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.*;
 
@@ -69,7 +69,7 @@ public class RecipeEvents extends ProbeJSPlugin {
                 if (schemaType instanceof UnknownRecipeSchemaType) continue;
                 RecipeSchema schema = schemaType.schema;
                 if (schema.isHidden()) continue;
-                if (!BuiltInRegistries.RECIPE_SERIALIZER.containsKey(ResourceLocation.fromNamespaceAndPath(namespaceId, schemaId))) {
+                if (!BuiltInRegistries.RECIPE_SERIALIZER.containsKey(Identifier.fromNamespaceAndPath(namespaceId, schemaId))) {
                     continue;
                 }
 

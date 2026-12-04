@@ -13,6 +13,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import javax.annotation.Nullable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Collection;
 import java.util.List;
@@ -59,10 +60,10 @@ public class GameUtils {
 
     public static List<String> readData(String resourcePath, Map<String, String> formatter) throws IOException {
         var modFile = ProbeJS.MOD_CONTAINER.getModInfo().getOwningFile().getFile();
-        var resourceFile = modFile.findResource(resourcePath);
-        if (!Files.exists(resourceFile)) throw new FileNotFoundException("Resource not found: " + resourcePath);
+        if (!modFile.getContents().containsFile(resourcePath)) throw new FileNotFoundException("Resource not found: " + resourcePath);
+        byte[] content = modFile.getContents().readFile(resourcePath);
 
-        return Files.readAllLines(resourceFile).stream().map(line -> {
+        return new String(content, StandardCharsets.UTF_8).lines().map(line -> {
             for (var entry : formatter.entrySet()) {
                 line = line.replace("$%s$".formatted(entry.getKey()), entry.getValue());
             }

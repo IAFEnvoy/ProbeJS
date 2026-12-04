@@ -79,7 +79,7 @@ public class TagEvents extends ProbeJSPlugin {
         for (ResourceKey<? extends Registry<?>> registry : GameUtils.getRegistries(registryAccess)) {
             ClassPath baseType = RegistryTypes.findRegistryBaseClass(registry);
             if (baseType == null) continue;
-            String extraName = registry.location().getNamespace().equals("minecraft") ? registry.location().getPath() : registry.location().toString();
+            String extraName = registry.identifier().getNamespace().equals("minecraft") ? registry.identifier().getPath() : registry.identifier().toString();
             serverTagsDecl.method("tags", mb -> {
                 mb.param("type", Types.literal(extraName));
                 mb.param("handler", Types.lambda(lb -> {

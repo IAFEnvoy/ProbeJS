@@ -60,7 +60,7 @@ public class Snippets extends ProbeJSPlugin {
                 .prefix("recipe_id")
                 .description("Insert a recipe ID")
                 .literal("\"")
-                .choices(GameStates.RECIPE_IDS.keySet())
+                .choices(GameStates.RECIPE_IDS)
                 .literal("\"");
     }
 
