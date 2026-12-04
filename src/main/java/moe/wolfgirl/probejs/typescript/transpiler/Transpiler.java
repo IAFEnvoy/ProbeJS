@@ -1,6 +1,7 @@
 package moe.wolfgirl.probejs.typescript.transpiler;
 
 import com.mojang.datafixers.util.Pair;
+import moe.wolfgirl.probejs.ProbeJS;
 import moe.wolfgirl.probejs.java.members.ClassInfo;
 import moe.wolfgirl.probejs.java.members.ConstructorInfo;
 import moe.wolfgirl.probejs.java.members.FieldInfo;
@@ -19,6 +20,7 @@ import moe.wolfgirl.probejs.typescript.transpiler.members.ConstructorConverter;
 import moe.wolfgirl.probejs.typescript.transpiler.members.Converter;
 import moe.wolfgirl.probejs.typescript.transpiler.members.FieldConverter;
 import moe.wolfgirl.probejs.typescript.transpiler.members.MethodConverter;
+import moe.wolfgirl.probejs.utils.GameUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,22 +58,39 @@ public class Transpiler extends Converter<ClassInfo, ClassDecl> {
         // super class methods considered too
         Set<String> usedNames = source.getMethodNames();
         for (var method : source.methods()) {
-            var methodDecl = this.method.convert(method);
-            methodDecl.setKind(isInterface ? KindAware.Kind.INTERFACE : KindAware.Kind.CLASS);
-            members.add(methodDecl);
-            methodPairs.add(Pair.of(method, methodDecl));
+            try {
+                var methodDecl = this.method.convert(method);
+                methodDecl.setKind(isInterface ? KindAware.Kind.INTERFACE : KindAware.Kind.CLASS);
+                members.add(methodDecl);
+                methodPairs.add(Pair.of(method, methodDecl));
+            } catch (Throwable t) {
+                // A single unresolvable member (e.g. referencing classes of an absent optional mod) must not
+                // abort the whole class, let alone the whole dump.
+                ProbeJS.LOGGER.error("Failed to convert method %s in %s".formatted(method.name(), source.classPath()));
+                GameUtils.logException(t);
+            }
         }
         for (var field : source.fields()) {
-            var fieldDecl = this.field.convert(field);
-            if (usedNames.contains(fieldDecl.name)) continue;
-            fieldDecl.setKind(isInterface ? KindAware.Kind.INTERFACE : KindAware.Kind.CLASS);
-            members.add(fieldDecl);
-            fieldPairs.add(Pair.of(field, fieldDecl));
+            try {
+                var fieldDecl = this.field.convert(field);
+                if (usedNames.contains(fieldDecl.name)) continue;
+                fieldDecl.setKind(isInterface ? KindAware.Kind.INTERFACE : KindAware.Kind.CLASS);
+                members.add(fieldDecl);
+                fieldPairs.add(Pair.of(field, fieldDecl));
+            } catch (Throwable t) {
+                ProbeJS.LOGGER.error("Failed to convert field %s in %s".formatted(field.name(), source.classPath()));
+                GameUtils.logException(t);
+            }
         }
         for (var constructor : source.constructors()) {
-            var constructorDecl = this.constructor.convert(constructor);
-            members.add(constructorDecl);
-            constructorPairs.add(Pair.of(constructor, constructorDecl));
+            try {
+                var constructorDecl = this.constructor.convert(constructor);
+                members.add(constructorDecl);
+                constructorPairs.add(Pair.of(constructor, constructorDecl));
+            } catch (Throwable t) {
+                ProbeJS.LOGGER.error("Failed to convert constructor %s in %s".formatted(constructor.descriptor(), source.classPath()));
+                GameUtils.logException(t);
+            }
         }
 
         var classDecl = new ClassDecl(

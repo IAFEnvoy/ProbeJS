@@ -46,8 +46,13 @@ public record ParamInfo(String name, TypeInfo typeInfo, boolean varArgs,
             var paramName = NameUtils.isNameSafe(parameter.getName()) ? parameter.getName() : "arg" + (i - offset);
             // Nullability annotations in newer Minecraft versions (JSpecify) are type-use annotations,
             // which are not returned by Parameter#getAnnotations.
-            List<Annotation> annotations = new ArrayList<>(Arrays.asList(parameter.getAnnotations()));
-            annotations.addAll(Arrays.asList(parameter.getAnnotatedType().getAnnotations()));
+            List<Annotation> annotations = new ArrayList<>();
+            try {
+                annotations.addAll(Arrays.asList(parameter.getAnnotations()));
+                annotations.addAll(Arrays.asList(parameter.getAnnotatedType().getAnnotations()));
+            } catch (Throwable ignored) {
+                // Missing annotation classes (optional mods / dev-only dependencies) must not abort the dump
+            }
             result.add(new ParamInfo(paramName, typeInfo, parameter.isVarArgs(), annotations.toArray(Annotation[]::new)));
         }
 

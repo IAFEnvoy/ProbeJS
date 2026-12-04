@@ -64,8 +64,8 @@ public class DumpState {
             SpecialDocuments.INSTANCE.clear();
             SidedDocuments.INSTANCE.clear();
             System.gc();
-        } catch (Exception e) {
-            if (GameStates.DUMP_SCREEN != null) {
+        } catch (Throwable e) {
+            if (GameStates.DUMP_SCREEN != null && GameStates.DUMP_STATE != null) {
                 GameStates.DUMP_STATE.setStatus(Component.literal("Dump failed!").withStyle(ChatFormatting.RED));
             } else if (Minecraft.getInstance().player != null) {
                 Minecraft.getInstance().player.sendSystemMessage(Component.literal("Dump failed!").withStyle(ChatFormatting.RED));

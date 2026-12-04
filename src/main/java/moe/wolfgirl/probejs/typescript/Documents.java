@@ -4,6 +4,7 @@ import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import com.mojang.datafixers.util.Pair;
 import moe.wolfgirl.probejs.GameStates;
+import moe.wolfgirl.probejs.ProbeJS;
 import moe.wolfgirl.probejs.java.ClassRegistry;
 import moe.wolfgirl.probejs.java.PackageTree;
 import moe.wolfgirl.probejs.java.members.ClassInfo;
@@ -24,6 +25,7 @@ import moe.wolfgirl.probejs.typescript.document.members.MethodDecl;
 import moe.wolfgirl.probejs.typescript.document.types.VariableType;
 import moe.wolfgirl.probejs.typescript.transpiler.Transpiler;
 import moe.wolfgirl.probejs.typescript.transpiler.TypeConverter;
+import moe.wolfgirl.probejs.utils.GameUtils;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,7 +63,16 @@ public class Documents implements DocumentRegistry, DocumentRegistrar {
             var classInfo = entry.getValue();
 
             if (documents.containsKey(classPath)) continue;
-            ClassDecl document = transpiler.convert(classInfo);
+            ClassDecl document;
+            try {
+                document = transpiler.convert(classInfo);
+            } catch (Throwable t) {
+                // Never let one broken class kill the whole dump. This can happen when a class references
+                // classes from an optional mod that is not installed, which throws NoClassDefFoundError.
+                ProbeJS.LOGGER.error("Failed to transpile class %s".formatted(classPath));
+                GameUtils.logException(t);
+                continue;
+            }
             addDocument(classPath, document);
             reportTranspileStatus(documents.size());
         }

@@ -10,9 +10,17 @@ public interface HasAnnotation {
     Annotation[] getAnnotations();
 
     default boolean hasAnnotation(Class<? extends Annotation> annotationClass) {
+        return hasAnnotation(annotationClass.getName());
+    }
+
+    default boolean hasAnnotation(String annotationClassName) {
         for (Annotation annotation : getAnnotations()) {
-            if (annotationClass.isInstance(annotation)) {
-                return true;
+            try {
+                if (annotation.annotationType().getName().equals(annotationClassName)) {
+                    return true;
+                }
+            } catch (Throwable ignored) {
+                // Annotation class not present at runtime, skip it
             }
         }
         return false;
@@ -21,7 +29,13 @@ public interface HasAnnotation {
     @SuppressWarnings("unchecked")
     default <T extends Annotation> List<T> getAnnotations(Class<T> annotationClass) {
         return Arrays.stream(getAnnotations())
-                .filter(annotationClass::isInstance)
+                .filter(annotation -> {
+                    try {
+                        return annotationClass.isInstance(annotation);
+                    } catch (Throwable ignored) {
+                        return false;
+                    }
+                })
                 .map(annotation -> (T) annotation)
                 .toList();
     }
